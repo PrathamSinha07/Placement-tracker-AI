@@ -1,0 +1,127 @@
+{
+  "E:\\Placement Tracker AI\\placement-tracker-ai\\serverless.yml": {
+    "versionFramework": "4.39.0",
+    "servicePath": "E:\\Placement Tracker AI\\placement-tracker-ai\\serverless.yml",
+    "serviceConfigFileName": "serverless.yml",
+    "service": {
+      "service": "placement-tracker-backend",
+      "provider": {
+        "name": "aws",
+        "runtime": "nodejs20.x",
+        "stage": "production",
+        "region": "ap-south-1",
+        "environment": {
+          "TABLE_NAME": "${self:custom.tableName}"
+        },
+        "iam": {
+          "role": {
+            "statements": [
+              {
+                "Effect": "Allow",
+                "Action": [
+                  "dynamodb:Scan",
+                  "dynamodb:PutItem",
+                  "dynamodb:DeleteItem"
+                ],
+                "Resource": [
+                  {
+                    "Fn::Sub": "arn:aws:dynamodb:${aws:region}:${aws:accountId}:table/${self:custom.tableName}"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "custom": {
+        "tableName": "placement-tracker-applications-${self:provider.stage}"
+      },
+      "package": {
+        "patterns": [
+          "!lambda/node_modules/**",
+          "!db.json",
+          "lambda/**"
+        ]
+      },
+      "functions": {
+        "api": {
+          "handler": "lambda/index.handler",
+          "events": [
+            {
+              "http": {
+                "path": "applications",
+                "method": "any",
+                "cors": true
+              }
+            }
+          ]
+        }
+      },
+      "resources": {
+        "Resources": {
+          "ApplicationsTable": {
+            "Type": "AWS::DynamoDB::Table",
+            "Properties": {
+              "TableName": "${self:custom.tableName}",
+              "AttributeDefinitions": [
+                {
+                  "AttributeName": "applicationId",
+                  "AttributeType": "S"
+                }
+              ],
+              "KeySchema": [
+                {
+                  "AttributeName": "applicationId",
+                  "KeyType": "HASH"
+                }
+              ],
+              "BillingMode": "PAY_PER_REQUEST"
+            }
+          }
+        }
+      }
+    },
+    "provider": {
+      "name": "aws",
+      "runtime": "nodejs20.x",
+      "stage": "production",
+      "region": "ap-south-1",
+      "environment": {
+        "TABLE_NAME": "${self:custom.tableName}"
+      },
+      "iam": {
+        "role": {
+          "statements": [
+            {
+              "Effect": "Allow",
+              "Action": [
+                "dynamodb:Scan",
+                "dynamodb:PutItem",
+                "dynamodb:DeleteItem"
+              ],
+              "Resource": [
+                {
+                  "Fn::Sub": "arn:aws:dynamodb:${aws:region}:${aws:accountId}:table/${self:custom.tableName}"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "error": {
+      "message": "You must sign in or use a license key with Serverless Framework V.4 and later versions. Please use \"serverless login\".",
+      "stack": "Error: You must sign in or use a license key with Serverless Framework V.4 and later versions. Please use \"serverless login\".\n    at Authentication.getAuthenticatedData (file:///C:/Users/prath/.serverless/releases/4.39.0/package/dist/sf-core.js:1613:3023)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async Authentication.authenticate (file:///C:/Users/prath/.serverless/releases/4.39.0/package/dist/sf-core.js:1616:4133)\n    at async TraditionalRunner.resolveVariablesAndAuthenticate (file:///C:/Users/prath/.serverless/releases/4.39.0/package/dist/sf-core.js:1624:2394)\n    at async TraditionalRunner.run (file:///C:/Users/prath/.serverless/releases/4.39.0/package/dist/sf-core.js:2543:26368)\n    at async route (file:///C:/Users/prath/.serverless/releases/4.39.0/package/dist/sf-core.js:3245:3903)\n    at async Object.run (file:///C:/Users/prath/.serverless/releases/4.39.0/package/dist/sf-core.js:3246:3955)\n    at async run2 (file:///C:/Users/prath/.serverless/releases/4.39.0/package/dist/sf-core.js:3246:5119)"
+    },
+    "serviceRawFile": "service: placement-tracker-backend\n\nprovider:\n  name: aws\n  runtime: nodejs20.x\n  stage: ${opt:stage, 'production'}\n  region: ap-south-1\n  environment:\n    TABLE_NAME: ${self:custom.tableName}\n  iam:\n    role:\n      statements:\n        - Effect: Allow\n          Action:\n            - dynamodb:Scan\n            - dynamodb:PutItem\n            - dynamodb:DeleteItem\n          Resource:\n            - !Sub \"arn:aws:dynamodb:${aws:region}:${aws:accountId}:table/${self:custom.tableName}\"\n\ncustom:\n  tableName: placement-tracker-applications-${self:provider.stage}\n\npackage:\n  patterns:\n    - '!lambda/node_modules/**'\n    - '!db.json'\n    - 'lambda/**'\n\nfunctions:\n  api:\n    handler: lambda/index.handler\n    events:\n      - http:\n          path: applications\n          method: any\n          cors: true\n\nresources:\n  Resources:\n    ApplicationsTable:\n      Type: AWS::DynamoDB::Table\n      Properties:\n        TableName: ${self:custom.tableName}\n        AttributeDefinitions:\n          - AttributeName: applicationId\n            AttributeType: S\n        KeySchema:\n          - AttributeName: applicationId\n            KeyType: HASH\n        BillingMode: PAY_PER_REQUEST\n",
+    "command": [
+      "package"
+    ],
+    "options": {},
+    "serviceProviderAwsCfStackId": null,
+    "serviceProviderAwsCfStackCreated": null,
+    "serviceProviderAwsCfStackUpdated": null,
+    "serviceProviderAwsCfStackStatus": null,
+    "serviceProviderAwsCfStackOutputs": null
+  }
+}

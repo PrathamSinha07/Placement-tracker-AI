@@ -1,0 +1,12 @@
+[
+  {
+    "applicationId": "3e8c4569-18fa-4c35-9585-f5e830caef66",
+    "id": "3e8c4569-18fa-4c35-9585-f5e830caef66",
+    "userId": "test-user",
+    "company": "Google",
+    "role": "Frontend Dev",
+    "status": "Applied",
+    "applicationDate": "2026-07-09",
+    "createdAt": "2026-07-09T11:18:09.310Z"
+  }
+]
