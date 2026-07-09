@@ -1,0 +1,51 @@
+service: placement-tracker-backend
+
+provider:
+  name: aws
+  runtime: nodejs20.x
+  stage: ${opt:stage, 'production'}
+  region: ap-south-1
+  environment:
+    TABLE_NAME: ${self:custom.tableName}
+  iam:
+    role:
+      statements:
+        - Effect: Allow
+          Action:
+            - dynamodb:Scan
+            - dynamodb:PutItem
+            - dynamodb:DeleteItem
+          Resource:
+            - !Sub "arn:aws:dynamodb:${aws:region}:${aws:accountId}:table/${self:custom.tableName}"
+
+custom:
+  tableName: placement-tracker-applications-${self:provider.stage}
+
+package:
+  patterns:
+    - '!lambda/node_modules/**'
+    - '!db.json'
+    - 'lambda/**'
+
+functions:
+  api:
+    handler: lambda/index.handler
+    events:
+      - http:
+          path: applications
+          method: any
+          cors: true
+
+resources:
+  Resources:
+    ApplicationsTable:
+      Type: AWS::DynamoDB::Table
+      Properties:
+        TableName: ${self:custom.tableName}
+        AttributeDefinitions:
+          - AttributeName: applicationId
+            AttributeType: S
+        KeySchema:
+          - AttributeName: applicationId
+            KeyType: HASH
+        BillingMode: PAY_PER_REQUEST
